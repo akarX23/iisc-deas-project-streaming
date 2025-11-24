@@ -32,6 +32,7 @@ class KafkaTopics(Enum):
     SCRAPED_DATA = "scraped-data"
     PROCESSED_DATA = "processed-data"
     LABELLED_DATA = "labelled-data"
+    VERIFY_DATA = "verify-data"
 
 eng_stopwords = list(set(stopwords.words('english')))
 

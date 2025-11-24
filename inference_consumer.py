@@ -3,7 +3,9 @@ from confluent_kafka import KafkaException
 
 from utils import logger, KafkaTopics, infer_text_label 
 from kafka_manager import inference_consumer, producer
-    
+
+CONFIDENCE_THRESHOLD = 0.8
+
 def process_message(msg):
     logger.info("\n")
     logger.info(f'{msg.topic()} [{msg.partition()}] at offset {msg.offset()} with key {str(msg.key())}:')
@@ -15,7 +17,10 @@ def process_message(msg):
         data["label"] = label
         data["confidence"] = confidence
         
-        producer.produce(topic=KafkaTopics.LABELLED_DATA.value, value=json.dumps(data).encode('utf-8'))
+        if confidence < CONFIDENCE_THRESHOLD:
+            producer.produce(topic=KafkaTopics.VERIFY_DATA.value, value=json.dumps(data).encode('utf-8'))
+        else:
+            producer.produce(topic=KafkaTopics.LABELLED_DATA.value, value=json.dumps(data).encode('utf-8'))
     except Exception as e:
         logger.error(f"Error decoding message: {str(e)}")
         return
