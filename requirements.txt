@@ -1,0 +1,5 @@
+confluent_kafka
+bs4
+requests
+pyspark
+nltk
