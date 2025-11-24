@@ -1,10 +1,9 @@
 import json
-import asyncio
 from confluent_kafka import KafkaException
 
-from utils import logger, KafkaTopics 
+from utils import logger, KafkaTopics, infer_text_label 
 from kafka_manager import inference_consumer, producer
-
+    
 def process_message(msg):
     logger.info("\n")
     logger.info(f'{msg.topic()} [{msg.partition()}] at offset {msg.offset()} with key {str(msg.key())}:')
@@ -12,9 +11,9 @@ def process_message(msg):
     try:
         data = json.loads(msg.value().decode('utf-8'))
         
-        #### Perform Inference
-        data["spam"] = 0
-        #### End Inference
+        label, confidence = infer_text_label(data.get("text", ""))
+        data["label"] = label
+        data["confidence"] = confidence
         
         producer.produce(topic=KafkaTopics.LABELLED_DATA.value, value=json.dumps(data).encode('utf-8'))
     except Exception as e:
